@@ -143,4 +143,3 @@ This is a development setup. For production:
 3. Make sure Notion database is shared with integration
 4. Check that frontend can reach backend (should be automatic)
 
-Enjoy! 🚀

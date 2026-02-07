@@ -304,18 +304,6 @@ Express returns to React:
 React displays success message with link
 ```
 
-## Technology Choices
-
-| Layer | Tech | Why |
-|-------|------|-----|
-| Frontend | React 18 | Modern, component-based, large ecosystem |
-| Frontend Styling | Tailwind CDN | Fast iteration, utility-first approach |
-| Backend Framework | Express | Lightweight, flexible, widely used |
-| Orchestration | LangGraph | Multi-step reasoning, state management, production-ready |
-| LLM | Groq | Fast, high-quality models via LangChain |
-| SDK | @notionhq/client | Official, well-documented |
-| Tool Protocol | MCP | Emerging standard, extensible |
-| External DB | Notion | Popular, built-in rich text support |
 
 ## Performance Considerations
 
@@ -379,9 +367,3 @@ toolRegistry.register(new GmailMCPTool());
 3. **Agent**: Test LangGraph nodes with mock LLM responses
 4. **Integration**: Test full flow with test Notion database
 
-## Deployment
-
-1. **Frontend**: Build → Static assets → CDN/S3
-2. **Backend**: Build → Docker → Deploy to cloud (AWS, GCP, etc.)
-3. **Environment**: Configure via environment variables
-4. **Database**: External Notion workspace (no deployment needed)

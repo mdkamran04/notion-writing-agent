@@ -12,7 +12,7 @@ This guide helps you explain the project to interviewers. Practice these talking
 
 **Q**: Why did you use LangGraph instead of just chaining LLM calls?
 
-**A**: "Great question. I could have written:
+**A**: "I could have written:
 ```
 plan = llm(prompt)
 content = llm(plan)
@@ -214,30 +214,6 @@ This is inspired by OpenAI's function calling API."
 
 The complexity is in the LangGraph, not the API."
 
-## Salary/Level Positioning
-
-### Why This Shows You're Mid-Level+
-
-✓ Full-stack implementation (frontend + backend)
-✓ Type safety (TypeScript throughout)
-✓ Separation of concerns (MCP, LangGraph, Express)
-✓ Production patterns (error handling, validation)
-✓ Modern stack choices (React, Express, LangGraph)
-✓ Extensibility (easy to add tools)
-✓ Documentation (README, architecture guide)
-
-### What Would Make It Senior-Level
-
-- Streaming responses
-- Comprehensive testing suite
-- Database for persistence
-- User authentication
-- Cost optimization
-- Monitoring/observability
-- Deployment automation
-- Performance profiling
-- Multi-tenant support
-- API versioning
 
 ## Quick Reference Sheet
 
@@ -253,36 +229,3 @@ The complexity is in the LangGraph, not the API."
 | Express | HTTP API server |
 | React | Frontend UI |
 | Notion SDK | Official API client |
-
-## Practice Your Pitch
-
-1. **Elevator Pitch** (30s): Opening statement above
-2. **Architecture** (2min): Draw the flow, explain each layer
-3. **Deep Dive** (5min): Pick one component (LangGraph or MCP) and explain in detail
-4. **Technical Challenges** (5min): What was hard? How did you solve it?
-5. **Scaling** (5min): If you had to 10x this, what would you do?
-
-## Red Flags to Avoid
-
-❌ "I used LangGraph because it's cool"
-✓ "I used LangGraph because it manages state and retries between steps"
-
-❌ "I don't know how it would scale"
-✓ "For scale, I'd add caching, async tasks, and monitoring"
-
-❌ "I hardcoded the Notion API calls in the node"
-✓ "I wrapped them in MCP to make it extensible"
-
-❌ "I didn't add error handling"
-✓ "Each node has try-catch, and errors propagate through state"
-
-## Final Tip
-
-Be enthusiastic about the architecture, not the stack. Interviewers care that you:
-1. Chose the right tool for the job
-2. Understand the tradeoffs
-3. Can explain your decisions
-4. Know how to extend it
-5. Have thought about production concerns
-
-Good luck! 🚀

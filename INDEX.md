@@ -63,8 +63,8 @@ notion-writing-agent/
 │
 └── ⚙️  Configuration
     ├── package.json               # Root workspace
-    ├── .gitignore
-    └── (BUILD_SUMMARY.txt)        # In /workspace/
+    └── .gitignore
+   
 ```
 
 ---
@@ -97,42 +97,31 @@ notion-writing-agent/
 
 ---
 
-## 📊 File Statistics
-
-| Category | Count | Details |
-|----------|-------|---------|
-| TypeScript/TSX Files | 9 | Source code files |
-| Documentation Files | 6 | Guides and references |
-| Configuration Files | 9 | Config, package.json, etc. |
-| **Total Files** | **24** | Complete project |
-| **Lines of Code** | **~330** | Frontend + Backend combined |
-
----
 
 ## 🎯 Core Concepts
 
 ### LangGraph
 - **What**: Multi-step AI workflow orchestration
 - **Why**: Manages state and error handling between LLM calls
-- **Where**: `backend/src/agent/graph.ts` (130 lines)
+- **Where**: `backend/src/agent/graph.ts` 
 - **How**: 4-node pipeline: Planner → Writer → Formatter → Notion Tool
 
 ### MCP (Model Context Protocol)
 - **What**: Standardized tool interface
 - **Why**: Makes it easy to add more tools
-- **Where**: `backend/src/mcp/notionTool.ts` (105 lines)
+- **Where**: `backend/src/mcp/notionTool.ts` 
 - **How**: Tool registry pattern with schema definitions
 
 ### Frontend
 - **What**: React UI for user interaction
 - **Tech**: React 18, TypeScript, Tailwind CSS
-- **Where**: `frontend/src/App.tsx` (170 lines)
+- **Where**: `frontend/src/App.tsx` 
 - **How**: Form input → API call → Display result
 
 ### Backend API
 - **What**: Express server managing orchestration
 - **Tech**: Express, Node.js, TypeScript
-- **Where**: `backend/src/index.ts` (85 lines)
+- **Where**: `backend/src/index.ts` 
 - **How**: Validates requests → Invokes LangGraph → Returns result
 
 ---
@@ -153,18 +142,6 @@ notion-writing-agent/
 
 ---
 
-## 💡 What Makes This Project Stand Out
-
-✅ **LangGraph Implementation** - Not just chaining LLM calls, but proper orchestration
-✅ **MCP Pattern** - Shows understanding of tool standardization
-✅ **Full Stack** - Frontend and backend both well-done
-✅ **Type Safe** - 100% TypeScript with proper interfaces
-✅ **Real Output** - Actually creates Notion pages
-✅ **Well Documented** - 6 comprehensive guides
-✅ **Production Ready** - Error handling, validation, configuration
-✅ **Extensible** - Easy to add new tools or processing steps
-
----
 
 ## ⚡ Commands Reference
 
@@ -193,37 +170,6 @@ npm run build:backend    # Just backend
 
 ---
 
-## 🎓 Learning Order Recommended
-
-1. **START_HERE.md** - Get oriented (5 min)
-2. **QUICKSTART.md** - Setup and run (10 min)
-3. **ARCHITECTURE.md** - Understand design (15 min)
-4. **Read Code** - Study implementation (20 min)
-5. **INTERVIEW_GUIDE.md** - Learn to explain (30 min)
-6. **Practice** - Prepare pitch (10 min)
-
-**Total: ~90 minutes to full mastery**
-
----
-
-## ❓ FAQ
-
-**Q: How long does this take to understand?**
-A: Read the docs in order (~45 min), then you understand it. Full mastery with code review: ~90 min.
-
-**Q: Can I use this in a portfolio?**
-A: Yes! It's production-ready with proper patterns and documentation.
-
-**Q: Can I extend it?**
-A: Absolutely! See ARCHITECTURE.md for extensibility patterns.
-
-**Q: Is it interview-ready?**
-A: Yes! INTERVIEW_GUIDE.md has everything you need to explain it.
-
-**Q: What would make it production-ready?**
-A: See PROJECT_MANIFEST.md "Would Add for Production" section.
-
----
 
 ## 🆘 Need Help?
 
@@ -234,26 +180,6 @@ A: See PROJECT_MANIFEST.md "Would Add for Production" section.
 
 ---
 
-## ✅ Verification Checklist
-
-Before you use this project:
-
-- [ ] Node.js 18+ installed
-- [ ] Groq API key obtained
-- [ ] Notion integration created
-- [ ] Notion database created and shared
-- [ ] backend/.env configured
-- [ ] npm dependencies installed
-
-Before an interview:
-
-- [ ] Application runs successfully
-- [ ] Read all documentation
-- [ ] Understand each component
-- [ ] Practiced 30-second pitch
-- [ ] Know how to extend it
-
----
 
 ## 🎯 What You'll Achieve
 
@@ -285,12 +211,3 @@ After working through this project:
 
 ---
 
-## 🚀 You're All Set!
-
-Everything you need is in this directory. Start with [START_HERE.md](START_HERE.md) and follow the guides.
-
-**Time to first run: 15 minutes**
-**Time to full understanding: 90 minutes**
-**Interview value: Extremely high** ⭐⭐⭐⭐⭐
-
-Let's go! 🎉
