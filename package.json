@@ -1,5 +1,5 @@
 {
-  "name": "notion-writing-agent",
+  "name": "draftly",
   "version": "1.0.0",
   "description": "AI-powered Notion page generator using LangGraph and MCP",
   "private": true,
@@ -10,7 +10,8 @@
     "build": "npm run build:frontend && npm run build:backend",
     "build:frontend": "cd frontend && npm run build",
     "build:backend": "cd backend && npm run build",
-    "start": "npm run dev"
+    "start": "npm run dev",
+    "test": "npm --prefix backend test"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

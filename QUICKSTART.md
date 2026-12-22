@@ -1,9 +1,9 @@
 # Quick Start Guide
 
-Get the Notion Writing Agent running in 5 minutes.
+Get Draftly running in 5 minutes.
 
 ## Prerequisites
-- Node.js 18+
+- Node.js 22.13+
 - Groq API key (get from https://console.groq.com/keys)
 - Notion account
 
@@ -12,7 +12,7 @@ Get the Notion Writing Agent running in 5 minutes.
 1. Create a Notion Integration:
    - Go to https://www.notion.so/my-integrations
    - Click "Create new integration"
-   - Name it "Writing Agent"
+   - Name it "Draftly" or use your existing connection
    - Copy the "Internal Integration Token" (save this!)
 
 2. Create a Notion Database:
@@ -21,33 +21,30 @@ Get the Notion Writing Agent running in 5 minutes.
      - Click Share
      - Select your integration from the list
    - Get the Database ID from the URL:
-     - URL: `https://www.notion.so/abc123def456?v=xyz`
-     - ID: `abc123def456` (32 characters)
+     - URL: `https://www.notion.so/0123456789abcdef0123456789abcdef?v=xyz`
+     - ID: `0123456789abcdef0123456789abcdef` (32 characters)
 
 ## Step 2: Setup Environment (1 min)
 
 ```bash
-cd /workspace/notion-writing-agent/backend
-cp .env.example .env
+# From the repository root
+cp backend/.env.example backend/.env
 ```
 
 Edit `backend/.env`:
 ```
 GROQ_API_KEY=gsk_your-key-here
 NOTION_TOKEN=secret_your-token-here
-NOTION_DATABASE_ID=abc123def456xyz789
+NOTION_DATABASE_ID=0123456789abcdef0123456789abcdef
 ```
 
 ## Step 3: Install & Run (2 min)
 
 ```bash
-cd /workspace/notion-writing-agent
-
 # Install all dependencies
-npm install
-cd frontend && npm install
-cd ../backend && npm install
-cd ..
+npm ci
+npm --prefix frontend ci
+npm --prefix backend ci
 
 # Start both frontend and backend
 npm run dev
@@ -55,13 +52,13 @@ npm run dev
 
 You should see:
 ```
-Frontend running on http://localhost:8080
-Backend running on http://localhost:3000
+Frontend running on http://127.0.0.1:8080
+Backend running on http://127.0.0.1:3000
 ```
 
 ## Step 4: Test It
 
-1. Open http://localhost:8080
+1. Open http://127.0.0.1:8080
 2. Type: "Write a guide to AI agents"
 3. Click "Generate Notion Page"
 4. Wait 10-30 seconds (LLM calls take time)
@@ -76,7 +73,6 @@ Backend running on http://localhost:3000
 
 ### "Notion credentials not configured"
 - Verify both NOTION_TOKEN and NOTION_DATABASE_ID are set
-- Token should start with `secret_`
 - Database ID is 32 characters
 
 ### "Failed to create Notion page"
@@ -85,8 +81,8 @@ Backend running on http://localhost:3000
 
 ### "Module not found" errors
 - Delete node_modules folders
-- Run npm install again
-- Make sure you're using Node 18+
+- Run npm ci again
+- Make sure you're using Node 22.13+
 
 ## File Structure Reminder
 
@@ -108,7 +104,7 @@ notion-writing-agent/
 - Read ARCHITECTURE.md to understand how it works
 - Read INTERVIEW_GUIDE.md to prepare explanations
 - Try different prompts to see quality variations
-- Check backend console to see LLM calls
+- Run `npm test` to verify the workflow with mocked providers
 
 ## Running Separately
 
@@ -131,7 +127,7 @@ npm run dev
 This is a development setup. For production:
 - Add authentication
 - Use environment variables properly
-- Add rate limiting
+- Add per-user quotas
 - Set up logging
 - Deploy frontend to CDN
 - Deploy backend to cloud (AWS, Heroku, etc.)

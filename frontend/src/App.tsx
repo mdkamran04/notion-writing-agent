@@ -1,19 +1,33 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+
+import { ArrowUpRight, BookOpen, CircleHelp, ClipboardList, Lightbulb, LoaderCircle, PenLine, Sparkles, X } from 'lucide-react'
+
+const templates = [
+  { name: 'Blog post', icon: PenLine, color: '#d96b32', text: 'Write a blog post about building a daily writing habit, with practical examples and a seven-day challenge.' },
+  { name: 'Project plan', icon: ClipboardList, color: '#487bcc', text: 'Create a four-week project plan for launching a new website. Include milestones, owners, and a launch checklist.' },
+  { name: 'Study guide', icon: BookOpen, color: '#378663', text: 'Build a beginner’s study guide to machine learning, with key terms, examples, and a short practice quiz.' },
+  { name: 'Brainstorm', icon: Lightbulb, color: '#9861c7', text: 'Brainstorm ten creative ideas for a community event. Include a theme, target audience, and first step for each idea.' },
+]
+
+const brands = ['Notion', 'Groq', 'LangChain', 'LangGraph']
 
 interface GenerateResponse {
   success: boolean
   url?: string
   error?: string
-  status?: string
+  title?: string
 }
 
 export default function App() {
+  const help = useRef<HTMLDialogElement>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
   const [prompt, setPrompt] = useState('')
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<GenerateResponse | null>(null)
   const [error, setError] = useState('')
 
   const handleGenerate = async () => {
+    if (loading) return
     if (!prompt.trim()) {
       setError('Please enter a prompt')
       return
@@ -34,15 +48,15 @@ export default function App() {
 
       const data: GenerateResponse = await response.json()
 
-      if (!response.ok) {
-        setError(data.error || 'Failed to generate page')
+      if (!response.ok || !data.success || !data.url || !/^https:\/\/notion\.so\/[a-f0-9]{32}$/i.test(data.url)) {
+        setError(typeof data.error === 'string' ? data.error : 'Could not confirm page creation. Check Notion before retrying.')
         setResult(null)
       } else {
         setResult(data)
         setPrompt('')
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred')
+    } catch {
+      setError('Could not reach the agent. Check Notion before retrying.')
       setResult(null)
     } finally {
       setLoading(false)
@@ -50,89 +64,71 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4">
-      <div className="max-w-2xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            Notion Writing Agent
-          </h1>
-          <p className="text-gray-600">
-            Describe what you want, and let AI create a Notion page for you
-          </p>
-        </div>
-
-        {/* Main Card */}
-        <div className="bg-white rounded-lg shadow-lg p-8 space-y-6">
-          {/* Input Section */}
-          <div>
-            <label htmlFor="prompt" className="block text-sm font-medium text-gray-700 mb-2">
-              What would you like me to write?
-            </label>
-            <textarea
-              id="prompt"
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="e.g., Write about the basics of machine learning"
-              disabled={loading}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed resize-none"
-              rows={4}
-            />
+    <>
+      <header>
+        <a className="brand" href="./"><img src="/pencil.svg" alt="" />Draftly</a>
+        <nav>
+          <button onClick={() => help.current?.showModal()}><CircleHelp size={17}/>How it works</button>
+          <a href="https://www.notion.so/" target="_blank" rel="noopener noreferrer">Open Notion <ArrowUpRight size={17}/></a>
+        </nav>
+      </header>
+      <main>
+        <section className="hero">
+          <img className="art pencil" src="/pencil.svg" alt=""/>
+          <img className="art page" src="/page.svg" alt=""/>
+          <div className="eyebrow"><Sparkles size={16} fill="#ffc844"/> AI writing assistant</div>
+          <h1>From idea to <em>Notion.
+            <svg viewBox="0 0 240 22" aria-hidden="true"><path fill="#ffca36" d="M2 15Q91 -9 237 9L232 14Q120 6 8 22Z"/></svg>
+          </em></h1>
+          <p>Describe what you need and turn it into a beautifully structured Notion page.</p>
+        </section>
+        <form onSubmit={event => { event.preventDefault(); void handleGenerate() }}>
+          <textarea aria-label="Writing prompt" placeholder="What would you like to write today?" ref={input}
+            maxLength={4000} disabled={loading} value={prompt}
+            onChange={event => { setPrompt(event.target.value); setError(''); setResult(null) }}
+            onKeyDown={event => {
+              if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) {
+                event.preventDefault()
+                if (prompt.trim()) void handleGenerate()
+              }
+            }}/>
+          <div className="toolbar">
+            <span><img src="/marks/notion.svg" alt=""/>Notion page</span>
+            {prompt.length > 3500 && <small>{prompt.length}/4000</small>}
+            <button className="generate" disabled={loading || !prompt.trim()}>
+              {loading ? <LoaderCircle className="animate-spin" size={18}/> : <Sparkles size={18}/>}
+              {loading ? 'Generating…' : 'Generate page'}
+            </button>
           </div>
-
-          {/* Generate Button */}
-          <button
-            onClick={handleGenerate}
-            disabled={loading || !prompt.trim()}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition duration-200 disabled:cursor-not-allowed"
-          >
-            {loading ? 'Generating...' : 'Generate Notion Page'}
-          </button>
-
-          {/* Error Message */}
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-              <p className="text-red-800">{error}</p>
-            </div>
-          )}
-
-          {/* Success Message */}
-          {result && result.success && (
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-3">
-              <p className="text-green-800 font-semibold">Success! Your page has been created.</p>
-              {result.url && (
-                <a
-                  href={result.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
-                >
-                  View in Notion →
-                </a>
-              )}
-            </div>
-          )}
-
-          {/* Loading State */}
-          {loading && (
-            <div className="flex items-center justify-center space-x-3">
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-indigo-600"></div>
-              <span className="text-gray-600">Creating your page...</span>
-            </div>
-          )}
+        </form>
+        {error && <p role="alert">{error}</p>}
+        {result && <p role="status">Created <a href={result.url} target="_blank" rel="noopener noreferrer">{result.title || 'your page'} ↗</a></p>}
+        <div className="ideas">
+          {templates.map(({name, icon: Icon, color, text}) =>
+            <button key={name} disabled={loading} onClick={() => {
+              setPrompt(text)
+              setResult(null)
+              setError('')
+              input.current?.focus()
+            }}><Icon color={color} size={17}/>{name}</button>)}
         </div>
-
-        {/* Info Section */}
-        <div className="mt-8 bg-white rounded-lg shadow p-6 text-sm text-gray-600">
-          <h3 className="font-semibold text-gray-900 mb-3">How it works:</h3>
-          <ul className="space-y-2">
-            <li>✓ Powered by LangGraph for intelligent content planning</li>
-            <li>✓ Uses Groq LLMs to write and format content</li>
-            <li>✓ Integrates with Notion to create real pages</li>
-            <li>✓ MCP wraps tools for safe, standardized integration</li>
-          </ul>
-        </div>
-      </div>
-    </div>
+      </main>
+      <footer>
+        <div>Powered by</div>
+        <ul>{brands.map(brand => <li key={brand}>
+          {brand !== 'Groq' && <img src={`/marks/${brand.toLowerCase()}.svg`} alt=""/>}
+          <img src={`/marks/${brand.toLowerCase()}-text.svg`} alt={brand}/>
+        </li>)}</ul>
+      </footer>
+      <dialog ref={help} aria-labelledby="guide">
+        <button aria-label="Close" onClick={() => help.current?.close()}><X/></button>
+        <h2 id="guide">How it works</h2>
+        <ol>
+          <li>Write a prompt or pick a starter and edit it.</li>
+          <li>Click Generate page or press ⌘ / Ctrl + Enter. Groq receives your prompt and drafts the page.</li>
+          <li>The agent saves a new page in the configured Notion database. Follow the link to edit it.</li>
+        </ol>
+      </dialog>
+    </>
   )
 }

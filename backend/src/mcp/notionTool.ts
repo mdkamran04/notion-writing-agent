@@ -1,11 +1,17 @@
 import { Client } from "@notionhq/client";
 
-interface NotionContent {
-  title: string;
-  blocks: Array<{
-    type?: string;
-    text: string;
-  }>;
+import { blockTypes, pageSchema, type MCPToolResponse } from "../types/index.js";
+
+function richText(text: string) {
+  const parts = [];
+  for (let start = 0; start < text.length;) {
+    let end = Math.min(start + 2000, text.length);
+    // Keep UTF-16 surrogate pairs in the same text object.
+    if (end < text.length && /[\uD800-\uDBFF]/.test(text[end - 1])) end--;
+    parts.push({ type: "text" as const, text: { content: text.slice(start, end) } });
+    start = end;
+  }
+  return parts;
 }
 
 interface MCPToolDefinition {
@@ -20,7 +26,7 @@ interface MCPToolDefinition {
 
 interface MCPTool {
   definition: MCPToolDefinition;
-  execute: (params: unknown) => Promise<unknown>;
+  execute: (params: unknown) => Promise<MCPToolResponse>;
 }
 
 export class NotionMCPTool implements MCPTool {
@@ -28,7 +34,7 @@ export class NotionMCPTool implements MCPTool {
   private databaseId: string;
 
   constructor(token: string, databaseId: string) {
-    this.notionClient = new Client({ auth: token });
+    this.notionClient = new Client({ auth: token, timeoutMs: 30000, logger: () => {} });
     this.databaseId = databaseId;
   }
 
@@ -45,12 +51,14 @@ export class NotionMCPTool implements MCPTool {
         blocks: {
           type: "array",
           description: "Content blocks for the page",
+          minItems: 1, maxItems: 100,
           items: {
+            required: ["type", "text"],
             type: "object",
             properties: {
               type: {
                 type: "string",
-                enum: ["heading_1", "heading_2", "paragraph", "bulleted_list_item"]
+                enum: blockTypes
               },
               text: {
                 type: "string"
@@ -63,94 +71,31 @@ export class NotionMCPTool implements MCPTool {
     }
   };
 
-  async execute(params: unknown): Promise<{ success: boolean; url?: string; error?: string }> {
+  async execute(params: unknown): Promise<MCPToolResponse> {
     try {
-      const { title, blocks } = params as NotionContent;
-
-      if (!title || !blocks || !Array.isArray(blocks)) {
-        throw new Error("Invalid input: title and blocks are required");
-      }
-
-      const allowedTypes = new Set([
-        "heading_1",
-        "heading_2",
-        "paragraph",
-        "bulleted_list_item",
-      ]);
-
-      // Convert blocks to Notion format
-      const notionBlocks = blocks.map((block) => {
-        const normalizedType = allowedTypes.has(block.type || "")
-          ? (block.type as "heading_1" | "heading_2" | "paragraph" | "bulleted_list_item")
-          : "paragraph";
-        const text = typeof block.text === "string" ? block.text : String(block.text ?? "");
-        
-        const richText = [
-          {
-            type: "text" as const,
-            text: {
-              content: text,
-              link: null,
-            },
-          },
-        ];
-
-        if (normalizedType === "heading_1") {
-          return {
-            object: "block" as const,
-            type: "heading_1" as const,
-            heading_1: { rich_text: richText },
-          };
-        } else if (normalizedType === "heading_2") {
-          return {
-            object: "block" as const,
-            type: "heading_2" as const,
-            heading_2: { rich_text: richText },
-          };
-        } else if (normalizedType === "bulleted_list_item") {
-          return {
-            object: "block" as const,
-            type: "bulleted_list_item" as const,
-            bulleted_list_item: { rich_text: richText },
-          };
-        } else {
-          return {
-            object: "block" as const,
-            type: "paragraph" as const,
-            paragraph: { rich_text: richText },
-          };
+      const { title, blocks } = pageSchema.parse(params);
+      const notionBlocks = blocks.map(({ type, text }) => {
+        const body = { rich_text: richText(text) };
+        switch (type) {
+          case "heading_1": return { type, heading_1: body };
+          case "heading_2": return { type, heading_2: body };
+          case "bulleted_list_item": return { type, bulleted_list_item: body };
+          case "paragraph": return { type, paragraph: body };
         }
       });
 
-      // Create page in Notion
-      const response = await this.notionClient.pages.create({
+      const payload = {
         parent: { database_id: this.databaseId },
-        properties: {
-          title: {
-            title: [
-              {
-                text: {
-                  content: title,
-                },
-              },
-            ],
-          },
-        },
+        properties: { title: { title: richText(title) } },
         children: notionBlocks,
-      });
-
-      const pageUrl = `https://notion.so/${response.id.replace(/-/g, "")}`;
-
-      return {
-        success: true,
-        url: pageUrl,
       };
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      return {
-        success: false,
-        error: `Failed to create Notion page: ${errorMessage}`,
-      };
+      if (Buffer.byteLength(JSON.stringify(payload)) > 500000) {
+        return { success: false, error: "Page exceeds request size limit" };
+      }
+      const response = await this.notionClient.pages.create(payload);
+      return { success: true, url: `https://notion.so/${response.id.replace(/-/g, "")}` };
+    } catch {
+      return { success: false, error: "Failed to create Notion page" };
     }
   }
 }
@@ -170,11 +115,11 @@ export class ToolRegistry {
   async executeTool(
     name: string,
     params: unknown
-  ): Promise<{ success: boolean; url?: string; error?: string }> {
+  ): Promise<MCPToolResponse> {
     const tool = this.tools.get(name);
     if (!tool) {
       throw new Error(`Tool ${name} not found`);
     }
-    return (await tool.execute(params)) as { success: boolean; url?: string; error?: string };
+    return tool.execute(params);
   }
 }

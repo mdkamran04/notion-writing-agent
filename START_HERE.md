@@ -1,10 +1,10 @@
 # 🚀 START HERE
 
-Welcome to the Notion Writing Agent project! This guide will get you oriented.
+Welcome to the Draftly project! This guide will get you oriented.
 
 ## What Is This?
 
-A complete, production-ready AI agent that:
+A local AI agent that:
 1. Takes user input: *"Write about X"*
 2. Uses LangGraph to orchestrate multi-step thinking
 3. Calls Groq LLMs to plan, write, and format content
@@ -77,7 +77,7 @@ User gets link
 |------|------|-----|
 | Frontend | React 18 + TypeScript | Modern, component-based |
 | Build | Vite | Fast and simple |
-| Styling | Tailwind CDN | Utility-first, no setup |
+| Styling | Tailwind CSS | Built locally |
 | Backend | Express + TypeScript | Lightweight and reliable |
 | Orchestration | LangGraph | Multi-step AI workflows |
 | LLM | Groq | Fast, high-quality models |
@@ -90,7 +90,7 @@ User gets link
 1. Read `QUICKSTART.md`
 2. Get Groq key and Notion token
 3. `npm run dev`
-4. Open http://localhost:8080
+4. Open http://127.0.0.1:8080
 
 ### To Understand It:
 1. Read `ARCHITECTURE.md` for technical details
@@ -111,7 +111,7 @@ A: Standardizes how agents interact with tools. Makes it trivial to add new tool
 A: Popular service with good SDK, shows practical integration skills, produces real output you can see.
 
 **Q: Is it production-ready?**
-A: It has all the foundations: error handling, validation, type safety. For production, you'd add: auth, rate limiting, database, monitoring.
+A: This is a local demo. Public use requires authentication, authorization, per-user quotas and monitoring.
 
 **Q: How would I extend it?**
 A: Add new tools by creating MCPTool subclasses. Add processing steps by adding nodes to LangGraph. Both are straightforward.

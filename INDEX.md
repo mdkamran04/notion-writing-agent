@@ -1,4 +1,4 @@
-# Notion Writing Agent - Complete Project Index
+# Draftly - Complete Project Index
 
 ## 📍 Project Location
 `/workspace/notion-writing-agent/`
@@ -74,7 +74,7 @@ notion-writing-agent/
 ### Path 1: "I just want to run it" (15 min)
 1. Read: [QUICKSTART.md](QUICKSTART.md)
 2. Run: `npm run dev`
-3. Test: Open http://localhost:8080
+3. Test: Open http://127.0.0.1:8080
 
 ### Path 2: "I want to understand it" (45 min)
 1. Read: [START_HERE.md](START_HERE.md)
@@ -148,10 +148,9 @@ notion-writing-agent/
 ```bash
 # Setup
 cd /workspace/notion-writing-agent
-npm install
-cd frontend && npm install
-cd ../backend && npm install
-cd ..
+npm ci
+npm --prefix frontend ci
+npm --prefix backend ci
 
 # Configure
 cp backend/.env.example backend/.env

@@ -1,39 +1,23 @@
-export interface Config {
-  groqApiKey: string;
-  notionToken: string;
-  notionDatabaseId: string;
-  port: number;
-  debug: boolean;
-}
-
-export function loadConfig(): Config {
-  const groqApiKey = process.env.GROQ_API_KEY;
-  const notionToken = process.env.NOTION_TOKEN;
-  const notionDatabaseId = process.env.NOTION_DATABASE_ID;
-
-  if (!groqApiKey) {
-    throw new Error(
-      'GROQ_API_KEY environment variable is not set. Please set it in .env file.'
-    );
+export function loadConfig(env = process.env) {
+  function required(name: string) {
+    const value = env[name]?.trim();
+    if (!value) throw new Error(`Set ${name} in backend/.env`);
+    return value;
   }
 
-  if (!notionToken) {
-    throw new Error(
-      'NOTION_TOKEN environment variable is not set. Please set it in .env file.'
-    );
+  const port = env.PORT ?? "3000";
+  if (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
+    throw new Error("PORT must be an integer between 1 and 65535");
   }
-
-  if (!notionDatabaseId) {
-    throw new Error(
-      'NOTION_DATABASE_ID environment variable is not set. Please set it in .env file.'
-    );
+  if (Number(port) === 8080) throw new Error("PORT 8080 is reserved for the frontend");
+  const notionDatabaseId = required("NOTION_DATABASE_ID");
+  if (!/^(?:[a-f\d]{32}|[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12})$/i.test(notionDatabaseId)) {
+    throw new Error("NOTION_DATABASE_ID must be a database UUID");
   }
-
   return {
-    groqApiKey,
-    notionToken,
     notionDatabaseId,
-    port: parseInt(process.env.PORT || '3000', 10),
-    debug: process.env.DEBUG === 'true',
+    groqApiKey: required("GROQ_API_KEY"),
+    notionToken: required("NOTION_TOKEN"),
+    port: Number(port),
   };
 }

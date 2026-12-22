@@ -1,8 +1,8 @@
-# Notion Writing Agent - Architecture Documentation
+# Draftly - Architecture Documentation
 
 ## System Overview
 
-This document explains how the Notion Writing Agent works from a technical perspective.
+This document explains how Draftly works from a technical perspective.
 
 ## High-Level Flow
 
@@ -320,7 +320,7 @@ React displays success message with link
 ## Security Considerations
 
 1. **API Keys**: Stored in .env (not in code/repo)
-2. **CORS**: Configured to allow frontend domain
+2. **Browser access**: Same-origin Vite proxy with local host and origin checks
 3. **Validation**: Request payloads validated before processing
 4. **Error Messages**: Don't leak sensitive info to client
 5. **Tool Registry**: Whitelist pattern for tool access

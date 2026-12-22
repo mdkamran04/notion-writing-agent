@@ -1,6 +1,18 @@
-# Notion Writing Agent
+# Draftly
 
 An AI-powered system that automatically creates Notion pages based on natural language prompts. Built with LangGraph, Groq LLMs, Notion SDK, and MCP.
+
+## Local use and privacy
+
+Run this on a trusted machine. The servers bind to 127.0.0.1 and have no user authentication. Local processes can submit requests. Keep both ports private and avoid public tunnels. The local tool registry uses an MCP-style schema without an MCP server or transport.
+
+Every submission sends the prompt to Groq and can create a page in the configured Notion database. Share only the intended database with the integration. Avoid sensitive prompts. If the response fails, check Notion before retrying to avoid duplicates.
+
+The API accepts JSON prompts of up to 4,000 characters, with two active generations and ten starts per minute per process. Restart both services after changing the backend port. Port 8080 is reserved for the UI.
+
+## Verification
+
+After installation, run `npm run build` and `npm test` from the repository root. Tests use fake provider responses and temporary loopback ports. Run `npm audit`, `npm --prefix frontend audit` and `npm --prefix backend audit` separately because each package has its own lockfile.
 
 ## Architecture
 
@@ -33,7 +45,7 @@ React Frontend (Port 8080)
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22.13+
 - Groq API key
 - Notion Integration token and Database ID
 
@@ -41,10 +53,9 @@ React Frontend (Port 8080)
 
 1. Clone and install dependencies:
 ```bash
-npm install
-cd frontend && npm install
-cd ../backend && npm install
-cd ..
+npm ci
+npm --prefix frontend ci
+npm --prefix backend ci
 ```
 
 2. Set up environment variables:
@@ -132,7 +143,7 @@ Wraps the Notion SDK in a standardized interface:
 Orchestrates multi-step AI reasoning:
 - Plan → Write → Format → Execute
 - State management between nodes
-- Error handling and retries
+- Error handling and bounded provider calls
 
 ### Express API
 RESTful endpoint for frontend communication:
@@ -143,7 +154,7 @@ RESTful endpoint for frontend communication:
 ## Example Usage
 
 1. Start the application
-2. Open http://localhost:8080
+2. Open http://127.0.0.1:8080
 3. Type: "Write a guide to building AI agents"
 4. Click "Generate Notion Page"
 5. Get a link to your new Notion page

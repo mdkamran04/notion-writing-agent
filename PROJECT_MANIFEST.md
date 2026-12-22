@@ -1,8 +1,8 @@
-# Project Manifest - Notion Writing Agent
+# Project Manifest - Draftly
 
 ## Project Summary
 
-A production-ready AI-powered Notion page generator demonstrating:
+A local AI-powered Notion page generator demonstrating:
 - **LangGraph**: Multi-step AI orchestration
 - **MCP**: Standardized tool integration
 - **React + TypeScript**: Modern frontend
@@ -82,7 +82,7 @@ A production-ready AI-powered Notion page generator demonstrating:
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 22.13+
 - Groq API key
 - Notion account with integration token
 
@@ -90,10 +90,9 @@ A production-ready AI-powered Notion page generator demonstrating:
 ```bash
 # See QUICKSTART.md for detailed steps
 cd /workspace/notion-writing-agent
-npm install
-cd frontend && npm install
-cd ../backend && npm install
-cd ..
+npm ci
+npm --prefix frontend ci
+npm --prefix backend ci
 
 # Configure environment
 cp backend/.env.example backend/.env
@@ -104,19 +103,19 @@ npm run dev
 ```
 
 ### Access
-- Frontend: http://localhost:8080
-- Backend: http://localhost:3000
-- Health check: http://localhost:3000/health
+- Frontend: http://127.0.0.1:8080
+- Backend: http://127.0.0.1:3000
+- Health check: http://127.0.0.1:3000/health
 
 ## Technology Stack
 
 | Layer | Technology | Version | Why |
 |-------|-----------|---------|-----|
 | Frontend | React | 18.2 | Modern, component-based, large ecosystem |
-| Frontend Build | Vite | 5.0 | Fast, modern build tool |
-| Styling | Tailwind CSS | CDN | Utility-first, rapid development |
+| Frontend Build | Vite | 7 | Fast, modern build tool |
+| Styling | Tailwind CSS | 3 | Utility-first, rapid development |
 | Backend | Express | 4.18 | Lightweight, flexible, industry standard |
-| Orchestration | LangGraph | 0.0.20 | AI workflow coordination |
+| Orchestration | LangGraph | 1.x | AI workflow coordination |
 | LLM | Groq | Latest | Fast, high-quality models |
 | SDK | Notion SDK | 2.2 | Official, well-documented |
 | Language | TypeScript | 5.3 | Type safety everywhere |
@@ -175,8 +174,8 @@ npm run dev
 - Verify database ID is correct
 
 **"Module not found"**
-- Delete node_modules, run npm install
-- Verify Node.js 18+
+- Delete node_modules, run npm ci
+- Verify Node.js 22.13+
 
 ## Next Steps
 

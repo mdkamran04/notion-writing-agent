@@ -1,10 +1,10 @@
-# Notion Writing Agent - Interview Guide
+# Draftly - Interview Guide
 
 This guide helps you explain the project to interviewers. Practice these talking points.
 
 ## Opening Statement (30 seconds)
 
-"I built a Notion Writing Agent that combines AI orchestration, tool integration, and full-stack development. Users type a request like 'Write about machine learning,' and the system automatically creates a fully-formatted Notion page. It demonstrates LangGraph for multi-step AI reasoning, MCP for standardized tool integration, and how to build production-ready AI applications."
+"I built Draftly, a Notion writing assistant that combines AI orchestration, tool integration, and full-stack development. Users type a request like 'Write about machine learning,' and the system automatically creates a fully-formatted Notion page. It demonstrates LangGraph for multi-step AI reasoning, an MCP-style local tool registry, and API input validation."
 
 ## The "Why" Behind Each Technology Choice
 
