@@ -133,7 +133,7 @@ npm run dev
 
 - **Frontend**: Instant response, real-time feedback
 - **Backend**: ~10-30 seconds (LLM + Notion API)
-- **LLM Calls**: 3 calls (plan, write, format)
+- **LLM Calls**: 2 calls (plan, write)
 - **Notion API**: 1 call (create page)
 
 

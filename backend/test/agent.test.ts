@@ -19,7 +19,7 @@ test("configuration rejects malformed ports, IDs and blank secrets", () => {
 });
 
 function fixture(output: string) {
-  const replies = ["Outline", "Draft", output];
+  const replies = ["Outline", output];
   const tools = new ToolRegistry();
   const tool = new NotionMCPTool("fake", id);
   const writes: any[] = [];
@@ -40,16 +40,16 @@ async function serve(t: test.TestContext, app: ReturnType<typeof createApp>) {
   await once(server, "listening");
   const address = server.address();
   assert.ok(address && typeof address === "object");
-  return (body = '{"prompt":"hello"}', origin = "http://localhost:8080", type = "application/json") =>
+  return (body = '{"prompt":"hello"}', origin = "http://localhost:8080", type = "application/json", accept = "application/json") =>
     fetch(`http://127.0.0.1:${address.port}/api/generate`, {
-      method: "POST", headers: { origin, "content-type": type }, body,
+      method: "POST", headers: { origin, accept, "content-type": type }, body,
     });
 }
 
 test("HTTP through compiled graph writes one page with safe rich text chunks", async t => {
   const text = "a".repeat(1999) + "🚀";
-  const output = { ...page, blocks: [{ type: "heading_2", text }] };
-  const { graph, tools, writes } = fixture("```json\n" + JSON.stringify(output) + "\n```");
+
+  const { graph, tools, writes } = fixture("# Title\n## " + text);
   const post = await serve(t, createApp(graph, tools));
   assert.deepEqual(await (await post()).json(), { success: true, title: page.title, url });
   assert.equal(writes.length, 1);
@@ -57,12 +57,40 @@ test("HTTP through compiled graph writes one page with safe rich text chunks", a
   assert.deepEqual(writes[0].children[0].heading_2.rich_text.map((part: { text: { content: string } }) => part.text.content), ["a".repeat(1999), "🚀"]);
 });
 
-test("invalid formatter output preserves the draft", async () => {
-  for (const output of ["not JSON", '{"blocks":[null]}', '{"title":"a","blocks":[]}']) {
-    const { graph, writes } = fixture(output);
-    await graph.invoke({ prompt: "test" });
-    assert.equal(writes[0].children[0].paragraph.rich_text[0].text.content, "Draft");
-  }
+test("plain text, headings and bullets are formatted locally", async () => {
+  const { graph, writes } = fixture("Draft\n## Steps\n- First");
+  await graph.invoke({ prompt: "test" });
+  assert.deepEqual(writes[0].children.map((item: {type:string}) => item.type),
+    ["paragraph", "heading_2", "bulleted_list_item"]);
+});
+
+test("model limits and truncated output are reported before any write", async t => {
+  const { tools, writes } = fixture("");
+  const graph = new WritingAgent("fake", tools, {
+    invoke: async prompt => {
+      if (prompt.includes("quota")) throw Object.assign(new Error("private"), { status: 429 });
+      return { content: "partial", response_metadata: { finish_reason: "length" } };
+    },
+  }).buildGraph();
+  const post = await serve(t, createApp(graph, tools));
+  const limited = await post('{"prompt":"quota"}');
+  assert.equal(limited.status, 429);
+  const message = await limited.text();
+  assert.match(message, /Groq.*No page was created/);
+  assert.doesNotMatch(message, /private/);
+  assert.match(await (await post()).text(), /incomplete draft/);
+  assert.equal(writes.length, 0);
+});
+
+test("Notion rejection is distinguished from uncertain write outcomes", async t => {
+  const { graph, tools, tool } = fixture("Body");
+  tool["notionClient"].pages.create = async () => { throw { status: 403 }; };
+  const post = await serve(t, createApp(graph, tools));
+  assert.match(await (await post()).text(), /Notion denied access/);
+  const second = fixture("Body");
+  second.tool["notionClient"].pages.create = async () => { throw new Error("timeout"); };
+  const timeout = await serve(t, createApp(second.graph, second.tools));
+  assert.match(await (await timeout()).text(), /Check Notion before retrying/);
 });
 
 test("invalid and oversized pages never reach Notion", async () => {
@@ -93,4 +121,28 @@ test("provider errors stay private and failures count toward quota", async t => 
     assert.doesNotMatch(await response.text(), /private/);
   }
   assert.equal((await post()).status, 429);
+});
+
+test("progress stream sends only milestones and a single confirmed page", async t => {
+  const { graph, tools, writes } = fixture("# Guide\nPrivate draft");
+  const post = await serve(t, createApp(graph, tools));
+  const response = await post(undefined, undefined, undefined, "application/x-ndjson");
+  assert.match(response.headers.get("content-type")!, /ndjson/);
+  const events = (await response.text()).trim().split("\n").map(line => JSON.parse(line));
+  assert.deepEqual(events, [
+    { stage: "planning" }, { stage: "writing" }, { stage: "saving" },
+    { success: true, title: "Guide", url },
+  ]);
+  assert.equal(writes.length, 1);
+});
+
+test("progress stream reports failures without leaking provider details", async t => {
+  const { graph, tools, tool } = fixture("Body");
+  tool["notionClient"].pages.create = async () => { throw { status: 403, message: "private" }; };
+  const post = await serve(t, createApp(graph, tools));
+  const response = await post(undefined, undefined, undefined, "application/x-ndjson");
+  const last = JSON.parse((await response.text()).trim().split("\n").pop()!);
+  assert.equal(last.success, false);
+  assert.match(last.error, /Notion denied access/);
+  assert.doesNotMatch(last.error, /private/);
 });

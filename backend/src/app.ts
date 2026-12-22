@@ -1,12 +1,18 @@
 import express, { type ErrorRequestHandler } from "express";
 import type { ToolRegistry } from "./mcp/notionTool.js";
 
+import { GenerationError } from "./errors.js";
+
+interface Generation {
+  notionUrl?: string;
+  formatted?: { title: string };
+  error?: string;
+}
+
 interface Generator {
-  invoke(input: { prompt: string }): Promise<{
-    notionUrl?: string;
-    formatted?: { title: string };
-    error?: string;
-  }>;
+  invoke(input: { prompt: string }): Promise<Generation>;
+  stream?(input: { prompt: string }, options: { streamMode: "updates" }):
+    Promise<AsyncIterable<{ planner?: unknown; formatter?: Generation; notion_tool?: Generation }>>;
 }
 
 export function createApp(graph: Generator, tools: ToolRegistry) {
@@ -44,12 +50,41 @@ export function createApp(graph: Generator, tools: ToolRegistry) {
     }
     starts.push(now);
     active++;
+    const streaming = req.get("accept") === "application/x-ndjson" && !!graph.stream;
+    function progress(stage: string) {
+      if (!res.destroyed) res.write(JSON.stringify({ stage }) + "\n");
+    }
+    function finish(status: number, body: object) {
+      if (res.destroyed) return;
+      if (res.headersSent) res.end(JSON.stringify(body) + "\n");
+      else res.status(status).json(body);
+    }
+
     try {
-      const result = await graph.invoke({ prompt: prompt.trim() });
+      const input = { prompt: prompt.trim() };
+      let result: Generation = {};
+      if (streaming && graph.stream) {
+        res.set("Content-Type", "application/x-ndjson").set("Cache-Control", "no-store, no-transform");
+        progress("planning");
+        // Send only milestones. Prompts, outlines and drafts stay on the server.
+        for await (const update of await graph.stream(input, { streamMode: "updates" })) {
+          if (update.planner) progress("writing");
+          if (update.formatter) {
+            result.formatted = update.formatter.formatted;
+            progress("saving");
+          }
+          if (update.notion_tool) Object.assign(result, update.notion_tool);
+        }
+      } else {
+        result = await graph.invoke(input);
+      }
       if (result.error || !result.notionUrl) throw new Error("Missing page");
-      res.json({ success: true, url: result.notionUrl, title: result.formatted?.title });
-    } catch {
-      res.status(502).json({ success: false, error: "Page creation could not be confirmed. Check Notion before retrying." });
+      finish(200, { success: true, url: result.notionUrl, title: result.formatted?.title });
+    } catch (error) {
+      if (error instanceof GenerationError) {
+        return finish(error.status, { success: false, error: error.message });
+      }
+      finish(502, { success: false, error: "Page creation could not be confirmed. Check Notion before retrying." });
     } finally {
       active--;
     }

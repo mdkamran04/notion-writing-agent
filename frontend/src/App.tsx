@@ -2,6 +2,9 @@ import { useState, useRef } from 'react'
 
 import { ArrowUpRight, BookOpen, CircleHelp, ClipboardList, Lightbulb, LoaderCircle, PenLine, Sparkles, X } from 'lucide-react'
 
+import { generate, type Stage, type Page } from './generate'
+import { GenerationDialog } from './GenerationDialog'
+
 const templates = [
   { name: 'Blog post', icon: PenLine, color: '#d96b32', text: 'Write a blog post about building a daily writing habit, with practical examples and a seven-day challenge.' },
   { name: 'Project plan', icon: ClipboardList, color: '#487bcc', text: 'Create a four-week project plan for launching a new website. Include milestones, owners, and a launch checklist.' },
@@ -11,19 +14,14 @@ const templates = [
 
 const brands = ['Notion', 'Groq', 'LangChain', 'LangGraph']
 
-interface GenerateResponse {
-  success: boolean
-  url?: string
-  error?: string
-  title?: string
-}
-
 export default function App() {
   const help = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const [prompt, setPrompt] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [result, setResult] = useState<GenerateResponse | null>(null)
+  const [stage, setStage] = useState<Stage | null>(null)
+  const [visible, setVisible] = useState(false)
+  const loading = stage !== null
+  const [result, setResult] = useState<Page | null>(null)
   const [error, setError] = useState('')
 
   const handleGenerate = async () => {
@@ -33,33 +31,24 @@ export default function App() {
       return
     }
 
-    setLoading(true)
+    setVisible(true)
+    setStage('planning')
     setError('')
     setResult(null)
 
     try {
-      const response = await fetch('/api/generate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ prompt }),
-      })
-
-      const data: GenerateResponse = await response.json()
-
-      if (!response.ok || !data.success || !data.url || !/^https:\/\/notion\.so\/[a-f0-9]{32}$/i.test(data.url)) {
-        setError(typeof data.error === 'string' ? data.error : 'Could not confirm page creation. Check Notion before retrying.')
-        setResult(null)
-      } else {
-        setResult(data)
+      const reply = await generate(prompt, setStage)
+      if (reply.success) {
+        setResult(reply.page)
         setPrompt('')
+      } else {
+        setError(reply.error)
       }
     } catch {
       setError('Could not reach the agent. Check Notion before retrying.')
       setResult(null)
     } finally {
-      setLoading(false)
+      setStage(null)
     }
   }
 
@@ -101,8 +90,14 @@ export default function App() {
             </button>
           </div>
         </form>
-        {error && <p role="alert">{error}</p>}
-        {result && <p role="status">Created <a href={result.url} target="_blank" rel="noopener noreferrer">{result.title || 'your page'} ↗</a></p>}
+        {visible && <GenerationDialog stage={stage} page={result} error={error}
+          dismiss={() => {
+            setVisible(false)
+            if (!loading) input.current?.focus()
+          }}/>}
+        {!visible && loading && <button type="button" className="show-progress" onClick={() => setVisible(true)}>Show progress</button>}
+        {!visible && error && <p role="alert">{error}</p>}
+        {!visible && result && <p role="status">Created <a href={result.url} target="_blank" rel="noopener noreferrer">{result.title || 'your page'} ↗</a></p>}
         <div className="ideas">
           {templates.map(({name, icon: Icon, color, text}) =>
             <button key={name} disabled={loading} onClick={() => {

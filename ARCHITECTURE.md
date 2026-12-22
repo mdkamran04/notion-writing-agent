@@ -267,7 +267,7 @@ Writer (LLM):
 
     ↓
 
-Formatter (LLM):
+Formatter (local):
 "Convert to Notion format"
 → Output:
 {
@@ -307,14 +307,14 @@ React displays success message with link
 
 ## Performance Considerations
 
-1. **LLM Calls**: Each node makes 1 LLM call (3 calls total before Notion)
+1. **LLM Calls**: Planning and writing use one call each. Formatting runs locally.
    - Latency: ~5-10 seconds typically
    - Could optimize with parallel nodes (not sequential)
 
 2. **Notion API**: Single page creation call
    - Latency: ~1-2 seconds typically
 
-3. **Network**: Multiplexed over 3 external APIs
+3. **Network**: Uses Groq and Notion
    - No caching implemented (could add later)
 
 ## Security Considerations

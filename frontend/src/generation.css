@@ -1,0 +1,71 @@
+.progress-card {
+  width:min(430px, calc(100% - 28px));
+  padding:0 clamp(18px, 5vw, 32px) 26px;
+  text-align:center;
+  border-radius:26px;
+  box-shadow:0 24px 80px #211b1230, 0 2px 4px #211b1210;
+  background:linear-gradient(#fff8df, white 44%);
+  overscroll-behavior:contain;
+}
+.progress-card[open] { animation:arrive .28s cubic-bezier(.2,.9,.32,1.2); }
+.progress-card::backdrop { background:#221f195c; backdrop-filter:none; animation:dim .18s ease-out; }
+.progress-card button { float:none; }
+.progress-card .dismiss {
+  position:absolute; right:14px; top:14px; z-index:1;
+  background:#ffffffbc; border-radius:50%; padding:8px; color:#59564e;
+}
+.dismiss:focus-visible { outline:2px solid #937016; }
+.scene {
+  position:relative; display:grid; place-items:center; height:155px;
+  background:radial-gradient(#e9dfbf 1px,transparent 1px) center / 15px 15px;
+  mask-image:radial-gradient(ellipse, black 47%,transparent 74%);
+}
+.scene img { height:122px; width:auto; }
+.sketch { animation:bob 1.9s ease-in-out infinite; transform-origin:50% 90%; }
+.celebrate { position:relative; animation:arrive .36s cubic-bezier(.2,.8,.24,1.36); }
+.celebrate span {
+  position:absolute; bottom:15px; right:8px; background:#217653; color:white;
+  padding:6px; border:3px solid white; border-radius:50%;
+  animation:arrive .32s .1s cubic-bezier(.2,.8,.24,1.5) backwards;
+}
+.progress-card h2 { font-size:clamp(24px,7vw,32px); font-weight:650; line-height:1.2; letter-spacing:-.055em; }
+.progress-card em { font-size:1.18em; }
+.stages { list-style:none; padding:0; margin:24px 0 17px; text-align:left; }
+.stages li {
+  position:relative; display:flex; align-items:center; gap:14px; margin:0;
+  padding:12px 18px; color:#77746d; font-size:15px; font-weight:550; border-radius:14px;
+}
+.stages span {
+  display:grid; place-items:center; width:26px; height:26px; border-radius:50%;
+  font-size:13px; background:#f2f1ee;
+}
+.stages .active { color:#221f19; background:#fff6d9; font-weight:650; }
+.active span { background:#ffd351; }
+.stages .done { color:#236949; }
+.done span { background:#def5e9; animation:arrive .23s ease-out; }
+.hide-progress, .show-progress { margin:auto; font-size:14px; font-weight:550; color:#615d57; padding:6px 12px; }
+.show-progress { margin-bottom:16px; text-decoration:underline; }
+.page-title, .progress-card [role=alert] { margin:14px auto 24px; overflow-wrap:anywhere; }
+.page-title { color:#625e57; font-size:17px; text-wrap:balance; }
+.page-actions { display:flex; flex-wrap:wrap; gap:9px; }
+.page-actions a, .page-actions button, .back {
+  display:flex; align-items:center; justify-content:center; gap:7px; font-size:14px;
+  background:#191917; color:white; padding:14px; border-radius:13px; font-weight:600;
+}
+.page-actions a { flex:2 0 auto; }
+.page-actions img { width:19px; height:19px; filter:invert(1); }
+.page-actions button { flex:1 0 auto; background:white; color:inherit; border:1px solid #dedcd6; }
+.page-actions a:hover, .back:hover { background:#34332e; }
+.back, .progress-card input { width:100%; }
+.progress-card input { margin-top:15px; border:1px solid #dedcd6; border-radius:8px; padding:8px; }
+@keyframes arrive { from { opacity:0; transform:translateY(10px) scale(.95); } }
+@keyframes dim { from { opacity:0; } }
+@keyframes bob {
+  0%,100% { transform:rotate(-4deg); }
+  50% { transform:translateY(-6px) rotate(4deg); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .progress-card[open], .progress-card *, .progress-card::backdrop, .generate svg {
+    animation:none; transition:none;
+  }
+}

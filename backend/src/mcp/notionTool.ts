@@ -1,3 +1,4 @@
+import { GenerationError } from "../errors.js";
 import { Client } from "@notionhq/client";
 
 import { blockTypes, pageSchema, type MCPToolResponse } from "../types/index.js";
@@ -94,7 +95,17 @@ export class NotionMCPTool implements MCPTool {
       }
       const response = await this.notionClient.pages.create(payload);
       return { success: true, url: `https://notion.so/${response.id.replace(/-/g, "")}` };
-    } catch {
+    } catch (error) {
+      const status = (error as { status?: number } | null)?.status;
+      if (status === 401 || status === 403 || status === 404) {
+        throw new GenerationError("Notion denied access. Check the database connection, token and Insert content permission. No page was created.");
+      }
+      if (status === 429) {
+        throw new GenerationError("Notion is rate limiting requests. Wait a minute before retrying. No page was created.", 429);
+      }
+      if (status === 400) {
+        throw new GenerationError("Notion rejected the page. Check the database settings and page format. No page was created.");
+      }
       return { success: false, error: "Failed to create Notion page" };
     }
   }

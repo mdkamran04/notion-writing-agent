@@ -100,7 +100,7 @@ LangGraph automatically merges these updates, so each node only cares about its 
 
 **Q**: What happens if an LLM call fails?
 
-**A**: "Each node is wrapped in try-catch. If the Formatter fails to parse JSON, it falls back to a simple structure. The error gets propagated through state. In the Notion Tool node, we check for errors before executing.
+**A**: "The formatter maps Markdown to validated blocks locally. Draftly distinguishes generation failures from unconfirmed Notion writes.
 
 If I were deploying this, I'd add:
 - Retry logic with exponential backoff

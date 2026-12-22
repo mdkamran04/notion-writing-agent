@@ -3,6 +3,8 @@ import { ChatGroq } from "@langchain/groq";
 import type { ToolRegistry } from "../mcp/notionTool.js";
 import { pageSchema, type FormattedContent } from "../types/index.js";
 
+import { GenerationError, modelFailure } from "../errors.js";
+
 const State = Annotation.Root({
   prompt: Annotation<string>(),
   plan: Annotation<string>(),
@@ -13,7 +15,7 @@ const State = Annotation.Root({
 });
 
 type AgentState = typeof State.State;
-type Model = { invoke(prompt: string): Promise<{ content: unknown }> };
+type Model = { invoke(prompt: string): Promise<{ content: unknown; response_metadata?: Record<string, unknown> }> };
 
 export class WritingAgent {
   private llm: Model;
@@ -30,37 +32,42 @@ export class WritingAgent {
   }
 
   private async generate(prompt: string) {
-    const { content } = await this.llm.invoke(prompt);
-    if (typeof content !== "string" || !content.trim()) throw new Error("Empty model output");
+    const response = await this.llm.invoke(prompt).catch(error => { throw modelFailure(error); });
+    const { content } = response;
+    if (response.response_metadata?.finish_reason === "length" || typeof content !== "string" || !content.trim()) {
+      throw new GenerationError("Groq returned an incomplete draft. Ask for a shorter page. No page was created.");
+    }
     return content.trim();
   }
 
   async plan({ prompt }: AgentState) {
-    return { plan: await this.generate(`Create a structured outline with a title and sections for this request:\n${prompt}`) };
+    return { plan: await this.generate(`Outline this request in under 100 words. Include a title and key points:\n${prompt}`) };
   }
 
   async write({ prompt, plan }: AgentState) {
     return { content: await this.generate(`Write the requested page following the outline.
 Request: ${prompt}
-Outline: ${plan}`) };
+Outline: ${plan}
+Start with # Title, then use ## headings, plain paragraphs and - bullets.
+Use at most 95 nonempty lines. Omit preambles, bold markup and code fences around the page.`) };
   }
 
   async formatter({ content }: AgentState) {
-    const output = await this.generate(`Format the following text as JSON only.
-Use 1 to 100 blocks of type heading_1, heading_2, paragraph or bulleted_list_item.
-Example: {"title":"Page title","blocks":[{"type":"paragraph","text":"Example text"}]}
-Text: ${content}`);
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(output.replace(/^```(?:json)?\s*|\s*```$/gi, ""));
-    } catch {
-      // Preserve the writer's draft when the formatter returns invalid JSON.
+    // Convert locally so formatting never consumes another model request.
+    const lines = content.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const title = /^#\s+/.test(lines[0]) ? lines.shift()!.slice(1).trim() : "Generated Content";
+    const blocks = lines.map(line => {
+      const match = line.match(/^(#{1,6}|[-*+])\s+(.+)$/);
+      if (!match) return { type: "paragraph", text: line };
+      const [, marker, text] = match;
+      const type = marker === "#" ? "heading_1" : marker.startsWith("#") ? "heading_2" : "bulleted_list_item";
+      return { type, text };
+    });
+    const page = pageSchema.safeParse({ title, blocks });
+    if (!page.success) {
+      throw new GenerationError("The draft needs a title and 1–100 content blocks. Try a shorter, structured prompt. No page was created.");
     }
-    const result = pageSchema.safeParse(parsed);
-    return { formatted: result.success ? result.data : pageSchema.parse({
-      title: "Generated Content",
-      blocks: [{ type: "paragraph", text: content }],
-    }) };
+    return { formatted: page.data };
   }
 
   async notionTool({ formatted }: AgentState) {
