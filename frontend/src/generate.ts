@@ -1,3 +1,6 @@
+export type Length = 'auto' | 'brief' | 'detailed'
+export type Mode = 'standard' | 'visual' | 'research'
+type Chart = { title: string; points: { label: string; value: number }[] }
 export type Stage = 'planning' | 'writing' | 'saving'
 export type Page = { title: string; url: string }
 type Reply = { success: true; page: Page } | { success: false; error: string }
@@ -12,11 +15,11 @@ function readResult(data: Record<string, unknown>): Reply {
   throw new Error('Invalid generation response')
 }
 
-export async function generate(prompt: string, onStage: (stage: Stage) => void): Promise<Reply> {
+export async function generate(prompt: string, mode: Mode, length: Length, chart: Chart | undefined, onStage: (stage: Stage) => void): Promise<Reply> {
   const response = await fetch('/api/generate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
-    body: JSON.stringify({ prompt }),
+    body: JSON.stringify({ prompt, mode, length, chart }),
   })
   // Validation errors and older servers use a single JSON response.
   if (!response.headers.get('content-type')?.includes('application/x-ndjson')) {

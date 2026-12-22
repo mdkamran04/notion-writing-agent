@@ -2,6 +2,33 @@
 
 An AI-powered system that automatically creates Notion pages based on natural language prompts. Built with LangGraph, Groq LLMs, Notion SDK, and MCP.
 
+## Generation modes
+
+All three modes use the same LangGraph workflow and LangChain ChatGroq model. The planner outlines the page, the writer drafts it, the formatter builds structured blocks and the Notion tool saves them. The progress popup follows the graph's node updates.
+
+| Mode | Output | Additional services |
+| --- | --- | --- |
+| Standard | Text, headings and lists | None |
+| Visual | Illustrated cover, page icon, relevant photo when available, callouts, tables and checklists | Wikipedia and Wikimedia Commons |
+| Research | A sourced report with inline links, references and automatic charts when data is available | Wikipedia, Wikimedia, OpenAlex and Our World in Data |
+
+Choose **Auto length**, **Brief** or **Detailed** beside the Generate button. Auto targets roughly 750 words and recognizes requests such as “longer” or “in depth”. Brief targets 250 words and Detailed targets 1,500. Explicit word counts take priority up to a 4,000-word target. These are approximate lengths. Longer requests use multiple Groq calls within the same writer node and can take longer, especially under rate limits. The writer continues interrupted drafts and waits for short quota resets before retrying.
+
+Research automatically looks for an annual indicator in [Our World in Data](https://ourworldindata.org/). Try “Explain how solar electricity generation changed in India from 2016 to 2024.” Draftly uses a matching country or a worldwide series, excludes unfinished years and includes up to 12 observations. Charts link to the source and show the underlying values in an editable table. If the topic, region or dates have no matching series, Draftly skips the chart. Check the indicator and citations before sharing.
+
+In Visual, open **Add chart data** and enter a title followed by 2–12 labeled numbers. For example, the following sample draws a bar chart and adds an editable Notion table.
+
+```text
+Orders per month (sample)
+January: 120
+February: 175
+March: 210
+```
+
+Images from Commons are linked externally with a source link. Charts and covers are rendered locally and uploaded to Notion. Chart images are snapshots, so editing a table later does not redraw its chart.
+
+Visual and Research send a short model-selected topic to public search services. Chart inputs go to Groq and Notion. No new API keys are required. Source availability, provider quotas and Notion permissions apply. Research makes one additional writing attempt if citation or figure checks fail. Check that the cited sources support the conclusions before publishing.
+
 ## Local use and privacy
 
 Run this on a trusted machine. The servers bind to 127.0.0.1 and have no user authentication. Local processes can submit requests. Keep both ports private and avoid public tunnels. The local tool registry uses an MCP-style schema without an MCP server or transport.
@@ -156,7 +183,7 @@ RESTful endpoint for frontend communication:
 1. Start the application
 2. Open http://127.0.0.1:8080
 3. Type: "Write a guide to building AI agents"
-4. Click "Generate Notion Page"
+4. Click "Generate page"
 5. Get a link to your new Notion page
 
 ## Error Handling
@@ -167,8 +194,7 @@ RESTful endpoint for frontend communication:
 
 ## Future Enhancements
 
-- Add streaming responses for real-time progress
-- Support multiple content formats (images, code blocks)
+- Support syntax-highlighted code blocks
 - Add revision/feedback loop
 - Integrate more tools (Gmail, Slack, GitHub)
 - Add database of past generations

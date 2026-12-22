@@ -3,17 +3,7 @@ import { Client } from "@notionhq/client";
 
 import { blockTypes, pageSchema, type MCPToolResponse } from "../types/index.js";
 
-function richText(text: string) {
-  const parts = [];
-  for (let start = 0; start < text.length;) {
-    let end = Math.min(start + 2000, text.length);
-    // Keep UTF-16 surrogate pairs in the same text object.
-    if (end < text.length && /[\uD800-\uDBFF]/.test(text[end - 1])) end--;
-    parts.push({ type: "text" as const, text: { content: text.slice(start, end) } });
-    start = end;
-  }
-  return parts;
-}
+import { layout, richText } from "./layout.js";
 
 interface MCPToolDefinition {
   name: string;
@@ -45,6 +35,7 @@ export class NotionMCPTool implements MCPTool {
     inputSchema: {
       type: "object",
       properties: {
+        mode: { type: "string", enum: ["standard", "visual", "research"] },
         title: {
           type: "string",
           description: "Title of the Notion page"
@@ -74,21 +65,11 @@ export class NotionMCPTool implements MCPTool {
 
   async execute(params: unknown): Promise<MCPToolResponse> {
     try {
-      const { title, blocks } = pageSchema.parse(params);
-      const notionBlocks = blocks.map(({ type, text }) => {
-        const body = { rich_text: richText(text) };
-        switch (type) {
-          case "heading_1": return { type, heading_1: body };
-          case "heading_2": return { type, heading_2: body };
-          case "bulleted_list_item": return { type, bulleted_list_item: body };
-          case "paragraph": return { type, paragraph: body };
-        }
-      });
-
+      const page = pageSchema.parse(params);
       const payload = {
         parent: { database_id: this.databaseId },
-        properties: { title: { title: richText(title) } },
-        children: notionBlocks,
+        properties: { title: { title: richText(page.title) } },
+        ...await layout(this.notionClient, page),
       };
       if (Buffer.byteLength(JSON.stringify(payload)) > 500000) {
         return { success: false, error: "Page exceeds request size limit" };
@@ -96,6 +77,7 @@ export class NotionMCPTool implements MCPTool {
       const response = await this.notionClient.pages.create(payload);
       return { success: true, url: `https://notion.so/${response.id.replace(/-/g, "")}` };
     } catch (error) {
+      if (error instanceof GenerationError) throw error;
       const status = (error as { status?: number } | null)?.status;
       if (status === 401 || status === 403 || status === 404) {
         throw new GenerationError("Notion denied access. Check the database connection, token and Insert content permission. No page was created.");

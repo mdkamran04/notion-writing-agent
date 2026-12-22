@@ -1,3 +1,4 @@
+import { optionsSchema, type Mode, type Series, type Length } from "./types/index.js";
 import express, { type ErrorRequestHandler } from "express";
 import type { ToolRegistry } from "./mcp/notionTool.js";
 
@@ -10,8 +11,8 @@ interface Generation {
 }
 
 interface Generator {
-  invoke(input: { prompt: string }): Promise<Generation>;
-  stream?(input: { prompt: string }, options: { streamMode: "updates" }):
+  invoke(input: { prompt: string; mode: Mode; length: Length; chart?: Series }): Promise<Generation>;
+  stream?(input: { prompt: string; mode: Mode; length: Length; chart?: Series }, options: { streamMode: "updates" }):
     Promise<AsyncIterable<{ planner?: unknown; formatter?: Generation; notion_tool?: Generation }>>;
 }
 
@@ -43,6 +44,10 @@ export function createApp(graph: Generator, tools: ToolRegistry) {
     if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 4000) {
       return res.status(400).json({ success: false, error: "Enter a prompt of 1–4000 characters." });
     }
+    const options = optionsSchema.safeParse(req.body);
+    if (!options.success) {
+      return res.status(400).json({ success: false, error: "Choose a valid mode and provide 2–12 labeled chart values." });
+    }
     const now = Date.now();
     starts = starts.filter(time => time > now - 60000);
     if (active >= 2 || starts.length >= 10) {
@@ -61,7 +66,7 @@ export function createApp(graph: Generator, tools: ToolRegistry) {
     }
 
     try {
-      const input = { prompt: prompt.trim() };
+      const input = { prompt: prompt.trim(), ...options.data };
       let result: Generation = {};
       if (streaming && graph.stream) {
         res.set("Content-Type", "application/x-ndjson").set("Cache-Control", "no-store, no-transform");

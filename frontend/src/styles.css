@@ -89,3 +89,32 @@ ol li { margin-top:16px; }
   footer ul { display:grid; grid-template-columns:repeat(2,auto); gap:18px 30px; justify-items:center; }
 }
 @media(max-width:360px) { nav a { font-size:0; gap:0; } .toolbar span { font-size:0; } }
+
+.modes { display:flex; gap:4px; padding:4px; background:#f5f4ef; border-radius:14px; }
+.modes label { flex:1; cursor:pointer; }
+.modes span { display:flex; align-items:center; justify-content:center; gap:7px; font-size:14px; font-weight:600; padding:9px 0; color:#67645d; border-radius:11px; }
+.modes input:checked + span { background:#fff; color:#191917; box-shadow:0 1px 4px #312b191c; }
+.modes input:checked + span svg { color:#996208; }
+.modes input:focus-visible + span { outline:2px solid #996208; }
+.mode-note,.privacy { font-size:13px; color:#67645d; text-align:left; padding:12px 3px 18px; }
+.privacy { padding-bottom:0; font-size:12px; }
+.chart-input { text-align:left; margin:0 0 16px 3px; font-size:13px; color:#57534c; }
+.chart-input summary { display:flex; align-items:center; gap:6px; font-weight:650; cursor:pointer; }
+.chart-input small { font-weight:450; }
+.chart-input summary::after { content:'+'; margin-left:auto; font-size:16px; }
+.chart-input[open] summary::after { content:'−'; }
+.chart-input label { display:block; margin:9px 0; }
+.chart-input textarea { margin-top:6px; border-radius:12px; padding:10px; font-size:15px; height:124px; border:1px solid #dedcd6; resize:vertical; }
+.chart-input textarea:focus { border-color:#996208; }
+@media(max-width:500px) {
+  .modes span { font-size:12px; gap:4px; }
+  .modes span svg { width:14px; }
+  .mode-note { font-size:12px; }
+}
+@media(max-width:360px) { .modes span svg { display:none; } }
+.length-control { display:flex; align-items:center; margin-right:auto; gap:5px; }
+.length-control select { background:transparent; font:inherit; color:#514e46; font-weight:600; cursor:pointer; padding:7px 2px; }
+@media (max-width:390px) {
+  .length-control img { display:none; }
+  .toolbar small { order:3; width:100%; text-align:left; }
+}

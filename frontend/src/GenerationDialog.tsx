@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, CircleAlert, Copy, LoaderCircle, X } from 'lucide-react'
-import type { Page, Stage } from './generate'
+import type { Page, Stage, Mode } from './generate'
 import './generation.css'
 
 const steps = [
@@ -34,13 +34,14 @@ function PageLink({ page }: { page: Page }) {
 }
 
 interface Props {
+  mode: Mode
   stage: Stage | null
   page: Page | null
   error: string
   dismiss: () => void
 }
 
-export function GenerationDialog({ stage, page, error, dismiss }: Props) {
+export function GenerationDialog({ mode, stage, page, error, dismiss }: Props) {
   const modal = useRef<HTMLDialogElement>(null)
   const current = steps.findIndex(step => step.id === stage)
   useEffect(() => {
@@ -71,7 +72,8 @@ export function GenerationDialog({ stage, page, error, dismiss }: Props) {
               aria-current={index === current ? 'step' : undefined}>
               <span>{index < current ? <Check size={15} strokeWidth={3}/> :
                 index === current ? <LoaderCircle size={18} className="animate-spin"/> : index + 1}</span>
-              {label}
+              {id === 'planning' && mode !== 'standard' ? (mode === 'research' ? 'Find sources and plan' : 'Find imagery and plan') :
+                id === 'saving' && mode !== 'standard' ? 'Upload artwork and save' : label}
             </li>)}
         </ol>
         <button className="hide-progress" onClick={dismiss}>Hide progress</button>

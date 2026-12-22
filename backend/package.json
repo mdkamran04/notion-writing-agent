@@ -12,7 +12,9 @@
     "@langchain/core": "^1.1.19",
     "@langchain/groq": "^1.0.4",
     "@langchain/langgraph": "^1.1.4",
-    "@notionhq/client": "^2.2.14",
+    "@notionhq/client": "^4.0.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "csv-parse": "^7.0.3",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "zod": "^4.6.7"

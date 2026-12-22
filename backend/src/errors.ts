@@ -14,7 +14,7 @@ export function modelFailure(error: unknown) {
     return new GenerationError("Groq denied access. Check GROQ_API_KEY and model permissions. No page was created.");
   }
   if (status === 413) {
-    return new GenerationError("The draft exceeded Groq’s token limit. Request a shorter page. No page was created.", 413);
+    return new GenerationError("Groq rejected the request size. Reduce the input text or check your account limits. No page was created.", 413);
   }
   return new GenerationError("Groq could not generate the draft. Try again shortly. No page was created.");
 }
